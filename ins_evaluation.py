@@ -275,7 +275,7 @@ def verdict_base(rows: list) -> tuple[str, str]:
 def verdict_violations(rows: list) -> tuple[str, str]:
     by = {r["label"]: r for r in rows}
     strong, weak = by["Z wirkt direkt auf y (0,1), π = 1,0"], by["Z wirkt direkt auf y (0,1), π = 0,1"]
-    return "info", (f"Ein direkter Pfeil von 0,1 verfehlt den 2SLS bei π = 1,0 um {signed(strong['iv_error'])}, bei π = 0,1 um {signed(weak['iv_error'])}: Der Fehler ist g / π. "
+    return "info", (f"Ein direkter Pfeil von 0,1 verfehlt den 2SLS bei π = 1,0 um {signed(strong['iv_error'])}, bei π = 0,1 um {signed(weak['iv_error'])}: Der Fehler ist g / π (ohne Pfeil U → Z). "
                     f"Die Stärke des Confounders ändert den Grenzwert des 2SLS nicht ({signed(by['starker Confounder (U wirkt mit 2,0)']['iv_error'])}).")
 
 

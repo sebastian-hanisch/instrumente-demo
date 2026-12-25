@@ -4,10 +4,14 @@ Alle Experimente laufen über SplitMix64-Ströme (ganzzahlig, plattformstabil); 
 Toleranzen von einer halben Einheit der gedruckten Stelle. Bei schwachem Instrument stehen nur Median, Quartile, Deckung und Breiten im Befund, nie das Mittel des 2SLS.
 """
 
+import numpy as np
 import pytest
 
 import ins_constants as C
+import ins_estimators as E
 import ins_evaluation as ev
+import ins_world as W
+from kausal_generator import SplitMix64
 
 
 @pytest.fixture(scope="module")
@@ -64,6 +68,20 @@ def test_experiment_1_weakening_instrument(base):
         assert base[pi]["iv"]["median_bias"] == pytest.approx(med, abs=0.0006) and base[pi]["iv"]["iqr"] == pytest.approx(iqr, abs=0.0006), pi
     assert base[0.2]["iv"]["sd"] == pytest.approx(0.40, abs=0.005) and base[0.1]["iv"]["sd"] == pytest.approx(4.9, abs=0.05) and base[0.05]["iv"]["sd"] > 100
     assert base[0.05]["ols"]["median_bias"] == pytest.approx(0.50, abs=0.005) and base[0.05]["iv"]["median_bias"] < base[0.05]["ols"]["median_bias"]
+
+
+def test_experiment_1_median_bias_in_standard_errors(base):
+    """README: die Median-Verzerrung bei π = 0,3 / 0,2 / 0,1 beträgt höchstens rund zwei Standardfehler des Medians, bei π = 0,05 rund sieben (Bootstrap aus den 500 Läufen)."""
+    ratios = {}
+    for i, pi in enumerate(C.EXP_PI_VALUES):
+        if pi > 0.3:
+            continue
+        v = W.simulate(W.World(pi=pi), C.EXP_N, SplitMix64(C.SEED_BASE + i), C.EXP_REPS)
+        est = np.array([E.tsls(v[r, :, W.X], [v[r, :, W.Z]], v[r, :, W.Y])["estimate"] for r in range(C.EXP_REPS)])
+        assert float(np.median(est)) - 1.0 == pytest.approx(base[pi]["iv"]["median_bias"], abs=1e-9)      # dieselben Läufe wie Experiment 1
+        pick = (SplitMix64(1).uniform(4000 * C.EXP_REPS) * C.EXP_REPS).astype(int).reshape(4000, C.EXP_REPS)
+        ratios[pi] = abs(base[pi]["iv"]["median_bias"]) / float(np.median(est[pick], axis=1).std())
+    assert all(ratios[pi] < 2.3 for pi in (0.3, 0.2, 0.1)) and 6.0 < ratios[0.05] < 8.0, ratios
 
 
 def test_experiment_1_intervals(base):

@@ -108,7 +108,7 @@ with st.expander("So funktioniert das Instrument", expanded=True):
 2. **Erste Stufe.** Wie stark bewegt Z die Regel? Das ist die Steigung π̂ von X auf Z, und die **F-Statistik** dieser Regression sagt, ob das Instrument stark genug ist (Faustregel: über 10).
 3. **Reduzierte Form.** Wie stark bewegt Z den Servicegrad? Das ist die Steigung von Y auf Z; sie enthält nur, was über X läuft.
 4. **Das Verhältnis** der reduzierten Form zur ersten Stufe ist die Wirkung β̂ (der Wald-Schätzer; bei mehreren Instrumenten der 2SLS). Der Confounder fällt heraus, weil Z mit ihm nichts zu tun hat.
-5. **Nicht testbar.** Ob Z wirklich nur über X wirkt und unabhängig von U ist, lässt sich aus den Daten nicht prüfen; die Experimente zeigen, was bei Verletzung passiert.
+5. **Nur zum Teil prüfbar.** Die Relevanz sieht man an der ersten Stufe. Ob Z nur über X wirkt und unabhängig von U ist, lässt sich in diesem linearen Modell mit einem Instrument nicht aus den Daten prüfen; bei zwei Instrumenten gibt es den J-Test, der aber nicht jede Verletzung sieht (Experiment 3).
         """
     )
 
@@ -131,7 +131,7 @@ with st.sidebar:
                     help="Wirkung des Anstoßes auf die Regelwahl. Je kleiner, desto schwächer das Instrument; unter etwa 0,2 (bei n = 500) fällt F unter 10.")
     beta_ = st.slider("Wirkung der Regel β (die Wahrheit)", *bounds("beta_slider"), step=C.BETA_STEP, key="beta_slider", help="Wirkung der Regel auf den Servicegrad. Das ist die Größe, die geschätzt wird.")
     st.markdown("**Verletzte Annahmen**")
-    g_ = st.slider("Anstoß wirkt direkt auf den Servicegrad", *bounds("g_slider"), step=C.G_STEP, key="g_slider", help="Ein Pfeil Z → Y verletzt die Ausschlussrestriktion: Der Fehler ist g / π.")
+    g_ = st.slider("Anstoß wirkt direkt auf den Servicegrad", *bounds("g_slider"), step=C.G_STEP, key="g_slider", help="Ein Pfeil Z → Y verletzt die Ausschlussrestriktion: Solange die Standortqualität nicht auf Z wirkt, ist der Fehler g / π.")
     h_ = st.slider("Standortqualität wirkt auf den Anstoß", *bounds("h_slider"), step=C.H_STEP, key="h_slider", help="Eine Verbindung U → Z verletzt die Unabhängigkeit: Z ist selbst vom Confounder betroffen.")
     st.markdown("**Daten**")
     n = st.slider("Beobachtungen n", *bounds("n_slider"), step=C.N_STEP, key="n_slider", help="Stichprobengröße der simulierten Daten.")
@@ -232,12 +232,12 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Z wirkt nur über x auf y (Ausschlussrestriktion)** | Der Fehler ist g / π: Ein kleiner direkter Pfeil wird bei schwachem Instrument vervielfacht (Experiment 2). | Sensitivität und Falsifikation |
-| **Z ist unabhängig von der verborgenen Ursache** | Der 2SLS ist verzerrt; die Daten zeigen es nicht, die erste Stufe sieht die Verbindung sogar mit: Bei π = 0,2 und U → Z (0,3) steigt das erwartete F von 10 auf 64 (Experiment 2). | Sensitivität und Falsifikation |
+| **Z wirkt nur über x auf y (Ausschlussrestriktion)** | Der Fehler ist g / π (ohne Pfeil U → Z): Ein kleiner direkter Pfeil wird bei schwachem Instrument vervielfacht (Experiment 2). | Sensitivität und Falsifikation |
+| **Z ist unabhängig von der verborgenen Ursache** | Der 2SLS ist verzerrt; bei einem Instrument zeigen die Daten es in diesem Modell nicht, die erste Stufe sieht die Verbindung sogar mit: Bei π = 0,2 und U → Z (0,3) steigt das erwartete F von 10 auf 64 (Experiment 2). | Sensitivität und Falsifikation |
 | **Z bewegt x genug (Relevanz)** | Bei F unter etwa 10 streut die Schätzung stark, das Intervall wird sehr breit oder unbeschränkt, die Vorauswahl nach F verzerrt selbst (Experiment 1). | nicht gebaut |
 | **Mehrere Instrumente lassen sich prüfen** | Der J-Test ist blind, wenn alle Instrumente dieselbe Verzerrung g / π erzeugen (zum Beispiel gleiche Verletzung bei gleicher Stärke, Experiment 3). | Sensitivität und Falsifikation |
 | **Die Wirkung ist für alle gleich** | Bei unterschiedlichen Wirkungen misst der Wald-Schätzer nur die Wirkung bei den Compliern, nicht die durchschnittliche (Experiment 4). | nicht gebaut |
-| **Die Struktur ist bekannt** | Keine der Annahmen lässt sich aus den Daten prüfen; ein falsches Diagramm gibt eine sichere, aber falsche Zahl. | Wie falsch darf das Diagramm sein? |
+| **Die Struktur ist bekannt** | Ausschluss und Unabhängigkeit sieht man den Daten nur zum Teil an (in diesem linearen Modell mit einem Instrument gar nicht, bei zwei Instrumenten mit dem J-Test, Experiment 3); ein falsches Diagramm kann eine sichere, aber falsche Zahl geben. | Wie falsch darf das Diagramm sein? |
 | **Es gibt überhaupt ein Instrument** | Im Zufallsmodell von Experiment 5 (sieben Knoten, Kantenwahrscheinlichkeit 0,25 bis 0,5, verborgene Ursache) hat etwa jedes zehnte Diagramm ein Instrument; der Anteil hängt stark von Größe und Dichte der Diagramme ab. | Wann geht es gar nicht? |
 """
 )
@@ -247,8 +247,8 @@ st.markdown("---")
 with st.expander("📐 Mathematische Formulierung"):
     st.markdown(
         r"""
-**Instrument-Kriterium** (Pearl). $Z$ ist ein Instrument für $(X, Y)$, wenn (i) $Z$ nicht von $X$ d-getrennt ist (Relevanz) und (ii) $Z$ in dem Diagramm ohne alle Pfeile in $X$ von $Y$
-d-getrennt ist (keine direkte Wirkung, keine gemeinsame Ursache mit $Y$).
+**Instrument-Kriterium** (für ein $X$, das auf $Y$ wirkt). $Z$ ist ein Instrument für $(X, Y)$, wenn (i) $Z$ nicht von $X$ d-getrennt ist (Relevanz) und (ii) $Z$ in dem Diagramm ohne alle Pfeile in $X$ von $Y$
+d-getrennt ist (keine direkte Wirkung, keine gemeinsame Ursache mit $Y$). Die Voraussetzung, ein gerichteter Pfad von $X$ nach $Y$, ist nötig: Ohne ihn käme auch eine Folge von $X$ durch.
 
 **Wald-Schätzer und 2SLS.** Bei einem Instrument ist $\hat\beta = \widehat{\mathrm{Cov}}(Z, Y)\,/\,\widehat{\mathrm{Cov}}(Z, X)$. Bei mehreren Instrumenten: $\hat\beta = (\hat X'Y)/(\hat X'X)$ mit
 $\hat X$ aus der ersten Stufe $X \sim Z_1 + Z_2$. Der Standardfehler benutzt die Reste $Y - \hat\beta X$, nicht $Y - \hat\beta \hat X$.
@@ -264,9 +264,10 @@ die Menge ist ein Intervall, die Außenseite eines Intervalls (unbeschränkt) od
 
 **LATE.** Mit zufällig zugeteiltem binärem $Z$ (unabhängig, nur über $X$ wirkend, relevant), binärem $X$ und ohne Defier misst $(E[Y|Z=1] - E[Y|Z=0])/(E[X|Z=1] - E[X|Z=0])$ die mittlere Wirkung bei den Compliern.
 
-**Literatur.** J. Angrist, G. Imbens, D. Rubin, *Identification of causal effects using instrumental variables*, JASA 91, 1996; D. Staiger, J. Stock, *Instrumental variables regression with weak
-instruments*, Econometrica 65, 1997; J. Pearl, *Causality*, 2. Auflage, 2009; T. Anderson, H. Rubin, *Estimation of the parameters of a single equation in a complete system of stochastic
-equations*, Annals of Mathematical Statistics 20, 1949 (alle aus dem Gedächtnis, nicht geprüft).
+**Literatur.** Gelesen: G. W. Imbens, *Instrumental Variables: An Econometrician's Perspective*, Statistical Science 29(3), 2014 ([arXiv 1410.0163](https://arxiv.org/abs/1410.0163); Annahmen, LATE, prüfbare Folgen);
+I. Andrews, J. Stock, L. Sun, *Weak Instruments in IV Regression: Theory and Practice*, [Manuskript 2018](https://par.nsf.gov/servlets/purl/10142670) (schwache Instrumente, Anderson-Rubin, F > 10; bei einem Instrument hat der IV-Schätzer keinen Erwartungswert);
+R. Davidson, J. G. MacKinnon, *Bootstrap Tests for Overidentification in Linear Regression Models* ([Manuskript](https://russell-davidson.research.mcgill.ca/articles/sargan.pdf); Sargan-Test).
+Nach diesen zitiert: Anderson und Rubin 1949; Sargan 1958; Angrist, Imbens und Rubin 1996; Staiger und Stock 1997.
         """
     )
 

@@ -1,4 +1,4 @@
-"""Instrument-Kriterium (Pearl) für Diagramme als Tupel von Elternmengen; dazu die Frontdoor-Prüfung (wortgleich aus frontdoor-demo) für den Vergleich in Experiment 5.
+"""Instrument-Kriterium für Diagramme als Tupel von Elternmengen; dazu die Frontdoor-Prüfung (wortgleich aus frontdoor-demo) für den Vergleich in Experiment 5.
 Nur Standardbibliothek und dsep_graph / bdr_backdoor (wortgleich aus den Vorgängern)."""
 
 from __future__ import annotations
@@ -11,7 +11,8 @@ import dsep_graph as G
 
 def instrument_check(parents, x: int, y: int, z: int) -> dict:
     """Die zwei Bedingungen für den Knoten z: (1) relevant: z ist nicht d-getrennt von x; (2) ausgeschlossen und unabhängig: in dem Diagramm ohne alle Pfeile **in** x
-    ist z d-getrennt von y (kein direkter Pfeil, kein Pfad an x vorbei, keine gemeinsame Ursache von z und y)."""
+    ist z d-getrennt von y (kein direkter Pfeil, kein Pfad an x vorbei, keine gemeinsame Ursache von z und y). Vorausgesetzt ist, dass x auf y wirkt (ein gerichteter Pfad
+    von x nach y); ohne ihn käme auch eine Folge von x durch. Das prüft diese Funktion nicht, Experiment 5 zieht nur Diagramme mit einem solchen Pfad."""
     if x == y or z in (x, y):
         raise ValueError("x, y und z müssen verschieden sein")
     relevant = not G.d_separated(parents, z, x, ())
