@@ -101,6 +101,17 @@ Weiter unten: fünf Experimente (**🔬**), **🚧 Wo die Annahmen enden** und d
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/anstoss-von-aussen-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Manchmal hängen eine Entscheidung und ihr Ergebnis an einer Ursache, die niemand gemessen hat. Dann führt der direkte Vergleich leicht in die Irre. Die Demo nutzt einen **Anstoß von außen** (Instrument): etwas, das die Entscheidung verschiebt, das Ergebnis nur über sie erreicht und mit der verborgenen Ursache nichts zu tun hat. Teilt man, was der Anstoß am Ergebnis bewegt, durch das, was er an der Entscheidung bewegt, erhält man eine Schätzung für die Wirkung der Entscheidung. Die Demo zeigt, was das an Genauigkeit kostet, was bei schwachem Anstoß passiert, wie eine verletzte Bedingung die Zahl verfälscht und für wen die Zahl gilt, wenn die Wirkung nicht überall gleich ist.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/anstoss-von-aussen-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So funktioniert das Instrument", expanded=True):
     st.markdown(
         """
@@ -245,6 +256,27 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/anstoss-von-aussen-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind Beobachtungen eines Anstoßes $Z$, einer Regelwahl $X$ und eines Ergebnisses $Y$. Die gemeinsame Ursache $U$ von $X$ und $Y$ fehlt. Gesucht ist die Wirkung $\beta$ von $X$ auf $Y$.
+
+| Symbol | Bedeutung |
+|---|---|
+| $X$, $Y$ | Regelwahl (Regel B) und Ergebnis (Servicegrad) |
+| $Z$, $Z_2$ | Anstoß und zweiter Anstoß (Instrumente) |
+| $U$ | verborgene Ursache (Standortqualität) |
+| $\beta$, $\hat\beta$ | wahre Wirkung von $X$ auf $Y$ und ihre Schätzung |
+| $\pi$ | Stärke des Instruments: Wirkung von $Z$ auf $X$ |
+| $g$, $h$ | verletzte Annahmen: Pfeil von $Z$ auf $Y$ und von $U$ auf $Z$ |
+| $F$ | F-Statistik der ersten Stufe (Regression von $X$ auf $Z$) |
+| $\beta_0$, $t(\beta_0)$ | geprüfter Wert der Wirkung und zugehörige $t$-Statistik (Anderson-Rubin) |
+| $J$, $R^2$, $n$ | Statistik des J-Tests, erklärter Anteil, Zahl der Beobachtungen |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/anstoss-von-aussen-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Instrument-Kriterium** (für ein $X$, das auf $Y$ wirkt). $Z$ ist ein Instrument für $(X, Y)$, wenn (i) $Z$ nicht von $X$ d-getrennt ist (Relevanz) und (ii) $Z$ in dem Diagramm ohne alle Pfeile in $X$ von $Y$
